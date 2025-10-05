@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.dobromyslov.jira.plugins</groupId>
+    <artifactId>unirest-plugin-for-jira</artifactId>
+    <version>1.0.0</version>
+    <packaging>atlassian-plugin</packaging>
+
+    <name>Unirest plugin for Jira Data Center</name>
+    <description>
+        Simplifies ScriptRunner scripts migration from Jira Data Center to Jira cloud.
+
+        Publishes Unirest library via Jira OSGi to simplify transition from Data Center to ScriptRunner Jira Cloud.
+        More details about Unirest:
+        - https://docs.adaptavist.com/sr4jc/latest/get-started/technical-background
+        - https://docs.adaptavist.com/scriptrunner-common-files/migration-docs/rewrite-scripts-for-cloud-hints-and-tips/unirest-library
+    </description>
+    <url>https://github.com/dobromyslov/unirest-plugin-for-jira</url>
+
+    <scm>
+        <connection>https://github.com/dobromyslov/unirest-plugin-for-jira.git</connection>
+        <developerConnection>git@github.com:dobromyslov/unirest-plugin-for-jira.git</developerConnection>
+        <url>https://github.com/dobromyslov/unirest-plugin-for-jira</url>
+    </scm>
+
+    <licenses>
+        <license>
+            <name>The MIT License</name>
+            <url>https://github.com/dobromyslov/unirest-plugin-for-jira/LICENSE.txt</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <id>slava.dobromyslov</id>
+            <name>Slava Dobromyslov</name>
+            <email>slava@dobromyslov.com</email>
+        </developer>
+    </developers>
+
+    <organization>
+        <name>Slava Dobromyslov</name>
+        <url>https://dobromyslov.com</url>
+    </organization>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <jvm17.opens/>
+
+        <amps.version>9.1.1</amps.version>
+        <atlassian.plugin.key>${project.groupId}.${project.artifactId}</atlassian.plugin.key>
+        <atlassian.plugin.artifactId>${project.artifactId}</atlassian.plugin.artifactId>
+        <!-- Developer Toolbox: https://mvnrepository.com/artifact/com.atlassian.devrel/developer-toolbox-plugin -->
+        <jiraDevToolboxVersion>3.2.0</jiraDevToolboxVersion>
+        <!-- Plugin Data Editor: https://mvnrepository.com/artifact/com.atlassian.plugins/plugin-data-editor -->
+        <pdeVersion>1.6.0</pdeVersion>
+        <maven-failsafe-plugin.version>2.22.1</maven-failsafe-plugin.version>
+        <atlassian.plugin.rootPackage>${project.groupId}.unirest</atlassian.plugin.rootPackage>
+        <dev.mode>true</dev.mode>
+        <quickreload.enable>true</quickreload.enable>
+        <no.webapp>false</no.webapp>
+
+        <jira.version>10.3.12</jira.version>
+        <jira.host>localhost</jira.host>
+        <jira.port>2990</jira.port>
+        <jira.jvmDebugPort>5005</jira.jvmDebugPort>
+
+        <!-- Dependencies provided  by com.atlassian.jira:jira-core:10.3.8 -->
+        <atlassian-plugins-osgi.version>8.1.2</atlassian-plugins-osgi.version>
+        <atlassian-plugins-osgi-bridge.version>7.1.9</atlassian-plugins-osgi-bridge.version>
+        <osgi.javaconfig.version>0.6.0</osgi.javaconfig.version>
+        <felix.version>7.0.5</felix.version>
+        <spring.version>5.3.39-atlassian-4</spring.version>
+
+        <!-- ScriptRunner plugin for local testing -->
+        <scriptrunner.version>9.24.0</scriptrunner.version>
+
+        <!-- Unirest -->
+        <unirest.version>4.5.1</unirest.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- https://mvnrepository.com/artifact/com.konghq/unirest-java-bom -->
+            <dependency>
+                <groupId>com.konghq</groupId>
+                <artifactId>unirest-java-bom</artifactId>
+                <version>4.5.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- Unirest dependencies -->
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-java-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-modules-jackson</artifactId>
+        </dependency>
+
+        <!-- Jira, Spring, Atlassian Plugins dependencies -->
+        <dependency>
+            <groupId>com.atlassian.jira</groupId>
+            <artifactId>jira-api</artifactId>
+            <version>${jira.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.atlassian.plugins</groupId>
+            <artifactId>atlassian-plugins-osgi-javaconfig</artifactId>
+            <version>${osgi.javaconfig.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.felix</groupId>
+            <artifactId>org.apache.felix.framework</artifactId>
+            <version>${felix.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-beans</artifactId>
+            <version>${spring.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context</artifactId>
+            <version>${spring.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.atlassian.plugins</groupId>
+            <artifactId>atlassian-plugins-osgi-bridge</artifactId>
+            <version>${atlassian-plugins-osgi-bridge.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>templates/**/*</exclude>
+                    <exclude>plugin.properties</exclude>
+                </excludes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>templates/**/*</include>
+                    <include>plugin.properties</include>
+                </includes>
+            </resource>
+        </resources>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>plugin.properties</exclude>
+                </excludes>
+            </testResource>
+            <testResource>
+                <directory>src/test/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>plugin.properties</include>
+                </includes>
+            </testResource>
+        </testResources>
+        <plugins>
+            <plugin>
+                <groupId>com.atlassian.maven.plugins</groupId>
+                <artifactId>jira-maven-plugin</artifactId>
+                <version>${amps.version}</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <devToolboxVersion>${jiraDevToolboxVersion}</devToolboxVersion>
+                    <pdeVersion>1.6.0</pdeVersion>
+                    <skipAmpsPomCheck>true</skipAmpsPomCheck>
+                    <skipAllPrompts>true</skipAllPrompts>
+                    <extractDependencies>false</extractDependencies>
+                    <allowGoogleTracking>false</allowGoogleTracking>
+                    <enableQuickReload>${quickreload.enable}</enableQuickReload>
+                    <compressResources>false</compressResources>
+                    <noWebapp>${no.webapp}</noWebapp>
+                    <!-- Workaround to avoid exception related to not opened java.base/sun.nio.cs in Java 17 when running `integration-test` and `remote-test` in console -->
+                    <jvmArgs>${jvm17.opens}</jvmArgs>
+                    <jvmDebugPort>${jira.jvmDebugPort}</jvmDebugPort>
+                    <banningExcludes>
+                        <exclude>com.fasterxml.jackson.core:jackson-databind</exclude>
+                        <exclude>com.fasterxml.jackson.core:jackson-annotations</exclude>
+                        <exclude>com.fasterxml.jackson.datatype:jackson-datatype-jsr310</exclude>
+                        <exclude>com.fasterxml.jackson.core:jackson-core</exclude>
+                    </banningExcludes>
+                    <products>
+                        <product>
+                            <id>jira</id>
+                            <instanceId>jira</instanceId>
+                            <version>${jira.version}</version>
+                            <productDataVersion>${jira.version}</productDataVersion>
+                            <server>${jira.host}</server>
+                            <httpPort>${jira.port}</httpPort>
+                            <!-- ALl licenses: https://developer.atlassian.com/platform/marketplace/timebomb-licenses-for-testing-server-apps/-->
+                            <license>
+                                AAAB8w0ODAoPeNp9Uk2P2jAQvedXWOoNydmELVKLFKlL4u7SLglKQj+27cEkA3gb7GjssMu/rwnQl
+                                s9DDvHMvPfmvXmTN0BGfE08n3jdftfv927J/SgnXc9/58wRQC5UXQO6j6IAqYGVwgglAxbnLB2nw
+                                4w5cbOcAiaziQbUge85oZKGFybmSwjKmiMKvfjATcW1Fly6hVo64waLBdcQcQPBhot6Per5zo4lX
+                                9fQjofJaMTScHj3uC+x11rgup0b3z7sudiIi+oSWQa4AhxGweD+fU6/Tb68pZ+fnh7owPO/Os8Cu
+                                VujKpvCuJsfqtXMvHAE1+KKFQQGG3A+2cp412XJeQjSHLVkzVQXKOrWn/bljH/nNmslXPa30+nES
+                                U4/Jikdp0k0CfNhEtNJxmwhCBGsFSWZrolZANmhECYLVQISu9gzFIb8WBhT/+zf3MyVe2DOTbWdo
+                                LCd+OWSSBGpDCmFNiimjQGLLDQxihSNNmppU3Yd67c0ILksjhOxqsKU3eUsooPvG4kXUrli/MlF7
+                                dayEU7kb6lepJOxOLAf7XneFmkfCuCp95nh+LdwhfegL8E5l0LzNo4IVlApi0Vy0GZvs9O6b+vHZ
+                                xzBv0toB3Yuk5lCwuualHs8fSD0/3NqdZ48nBd+5bjYilfNdokZr6zmP7TmY5YwLAIUNq8MbmR8G
+                                faV9ulfLz1K+3g9j1YCFDeq7aYROMQbwMIvHimNt7/bJCCIX02nj
+                            </license>
+                            <applications>
+                                <application>
+                                    <applicationKey>jira-software</applicationKey>
+                                    <version>${jira.version}</version>
+                                </application>
+                            </applications>
+                        </product>
+                    </products>
+                    <systemPropertyVariables>
+                        <atlassian.dev.mode>${dev.mode}</atlassian.dev.mode>
+                        <jira.websudo.is.disabled>${dev.mode}</jira.websudo.is.disabled>
+                        <mail.mime.decodeparameters>true</mail.mime.decodeparameters>
+                        <org.apache.jasper.runtime.BodyContentImpl.LIMIT_BUFFER>true</org.apache.jasper.runtime.BodyContentImpl.LIMIT_BUFFER>
+                    </systemPropertyVariables>
+                    <pluginArtifacts>
+                        <pluginArtifact>
+                            <groupId>com.onresolve.jira.groovy</groupId>
+                            <artifactId>groovyrunner</artifactId>
+                            <version>${scriptrunner.version}</version>
+                        </pluginArtifact>
+                    </pluginArtifacts>
+                    <!-- See here for an explanation of default instructions: -->
+                    <!-- https://developer.atlassian.com/docs/advanced-topics/configuration-of-instructions-in-atlassian-plugins -->
+                    <instructions>
+                        <Atlassian-Plugin-Key>${atlassian.plugin.key}</Atlassian-Plugin-Key>
+                        <Import-Package>
+                            !kong.unirest.core.*,
+                            !kong.unirest.modules.*,
+                            !com.fasterxml.jackson.databind.*,
+                            !com.fasterxml.jackson.core.*,
+                            !com.fasterxml.jackson.annotation.*,
+                            !com.fasterxml.jackson.datatype.jsr310.*,
+                            *;resolution:="optional"
+                        </Import-Package>
+                        <Export-Package>
+                            kong.unirest.core.*;version="${unirest.version}",
+                            kong.unirest.modules.*;version="${unirest.version}",
+                        </Export-Package>
+                        <!-- Ensure plugin is spring powered -->
+                        <Spring-Context>*</Spring-Context>
+                    </instructions>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <show>public</show>
+                    <nohelp>true</nohelp>
+                    <subpackages>
+                        ${atlassian.plugin.rootPackage}
+                    </subpackages>
+                </configuration>
+            </plugin>
+        </plugins>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <configuration>
+                        <propertiesEncoding>UTF-8</propertiesEncoding>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <configuration>
+                        <archive>
+                            <manifestEntries>
+                                <Built-By/>
+                            </manifestEntries>
+                        </archive>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <!-- Java 17 workaround for some Maven plugins -->
+        <!-- See for details: https://confluence.atlassian.com/jiracore/java-17-runtime-opens-and-exports-arguments-1188413810.html -->
+        <profile>
+            <id>jvm17</id>
+            <activation>
+                <jdk>17</jdk>
+            </activation>
+            <properties>
+                <jvm17.opens>
+                    --add-opens=java.base/java.time.format=ALL-UNNAMED
+                    --add-opens=java.base/sun.nio.cs=ALL-UNNAMED
+                    --add-opens=java.base/java.nio.charset=ALL-UNNAMED
+                    --add-opens=java.base/java.lang.ref=ALL-UNNAMED
+                    --add-opens=java.base/java.lang=ALL-UNNAMED
+                    --add-opens=java.base/java.lang.reflect=ALL-UNNAMED
+                    --add-opens=java.base/java.util=ALL-UNNAMED
+                    --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED
+                    --add-opens=java.base/java.io=ALL-UNNAMED
+                    --add-opens=java.management/javax.management=ALL-UNNAMED
+                    --add-opens=java.desktop/sun.font=ALL-UNNAMED
+                    --add-opens=java.base/sun.reflect.generics.parser=ALL-UNNAMED
+                    --add-opens=jdk.management/com.sun.management.internal=ALL-UNNAMED
+                    --add-opens=java.base/java.time=ALL-UNNAMED
+                    --add-exports=java.base/sun.util.calendar=ALL-UNNAMED
+                    --add-exports=java.base/sun.security.action=ALL-UNNAMED
+                    --add-exports=java.xml/jdk.xml.internal=ALL-UNNAMED
+                </jvm17.opens>
+            </properties>
+        </profile>
+        <profile>
+            <id>development</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <revision.suffix>-SNAPSHOT</revision.suffix>
+            </properties>
+        </profile>
+        <profile>
+            <id>release</id>
+            <properties>
+                <revision.suffix/>
+            </properties>
+            <activation>
+                <property>
+                    <name>environment</name>
+                    <value>production</value>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <version>3.3.0</version>
+                        <executions>
+                            <execution>
+                                <id>enforce-no-snapshots</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireReleaseDeps>
+                                            <message>No Snapshots Allowed in release!</message>
+                                        </requireReleaseDeps>
+                                    </rules>
+                                    <fail>true</fail>
+                                </configuration>
+                            </execution>
+                        </executions>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.apache.maven.plugins</groupId>
+                                <artifactId>maven-enforcer-plugin</artifactId>
+                                <version>3.3.0</version>
+                            </dependency>
+                        </dependencies>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
+    <repositories>
+        <repository>
+            <id>adaptavist-external</id>
+            <url>https://nexus.adaptavist.net/content/repositories/external</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+            <releases>
+                <enabled>true</enabled>
+                <checksumPolicy>fail</checksumPolicy>
+            </releases>
+        </repository>
+        <repository>
+            <!-- Provides `jndi:jndi`, `jta:jta` and other 3rd-party dependencies. -->
+            <id>atlassian-plugin-sdk</id>
+            <url>file://${env.ATLAS_HOME}/repository</url>
+        </repository>
+    </repositories>
+</project>
