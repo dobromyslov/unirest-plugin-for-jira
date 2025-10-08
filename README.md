@@ -9,8 +9,8 @@ Simplifies **ScriptRunner** script migration from **Jira Data Center** to **Jira
 This plugin publishes the **Unirest** library via **Jira OSGi**, allowing seamless transition from ScriptRunner 
 on-premise scripts to ScriptRunner for Jira Cloud.
 
-🔗 **More details about Unirest:**  
-https://kong.github.io/unirest-java/
+🔗 **More details about this plugin in my article:**  
+[Jira Data Center: Get REST Integrations Ready for the Cloud with Unirest](https://medium.com/@dobromyslov/jira-data-center-get-rest-integrations-ready-for-the-cloud-with-unirest-8641edb06641)
 
 ---
 
@@ -152,7 +152,7 @@ import com.onresolve.scriptrunner.runner.customisers.WithPlugin
 @WithPlugin('com.dobromyslov.jira.plugins.unirest-plugin-for-jira')
 import kong.unirest.core.Unirest
 
-final response = Unirest.get("https://your-jira-data-center.domain/rest/api/2/issue/{issueIdOrKey}")
+final response = Unirest.get("http://localhost:2990/rest/api/2/issue/{issueIdOrKey}")
   .header("Authorization", "Bearer YOUR_ACCESS_TOKEN")
   .header("Accept", "application/json")
   .routeParam("issueIdOrKey", "TEST-123")
@@ -183,7 +183,7 @@ final jsonBody = [
   ]
 ].toPrettyString()
 
-final response = Unirest.post("https://your-jira-data-center.domain/rest/api/2/issue")
+final response = Unirest.post("http://localhost:2990/rest/api/2/issue")
   .header("Authorization", "Bearer YOUR_ACCESS_TOKEN")
   .header("Content-Type", "application/json")
   .body(jsonBody)
@@ -211,7 +211,7 @@ final jsonBody = [
   ]
 ].toPrettyString()
 
-final response = Unirest.put("https://your-jira-data-center.domain/rest/api/2/issue/{issueIdOrKey}")
+final response = Unirest.put("http://localhost:2990/rest/api/2/issue/{issueIdOrKey}")
   .header("Authorization", "Bearer YOUR_ACCESS_TOKEN")
   .header("Content-Type", "application/json")
   .routeParam("issueIdOrKey", "TEST-123")
@@ -233,7 +233,7 @@ import com.onresolve.scriptrunner.runner.customisers.WithPlugin
 @WithPlugin('com.dobromyslov.jira.plugins.unirest-plugin-for-jira')
 import kong.unirest.core.Unirest
 
-final response = Unirest.delete("https://your-jira-data-center.domain/rest/api/2/issue/{issueIdOrKey}")
+final response = Unirest.delete("http://localhost:2990/rest/api/2/issue/{issueIdOrKey}")
   .header("Authorization", "Bearer YOUR_ACCESS_TOKEN")
   .routeParam("issueIdOrKey", "TEST-123")
   .asEmpty()
